@@ -1,0 +1,4 @@
+fastapi==0.115.6
+uvicorn==0.344.0
+pymssql==2.3.2
+pydantic==2.10.4
