@@ -85,11 +85,11 @@ Pruebas de conexión y lectura:
 
 	Salud de la API y conexión a la db:
 	
-		curl -X http://localhost:8080/health ## Salida esperada: {"status":"ok","database":"connected"}
+		curl  http://localhost:8080/health ## Salida esperada: {"status":"ok","database":"connected"}
 		
 	Listado de productos activos: 
 		
-		curl -X http://localhost:8080/productos ## Salida esperada: 
+		curl http://localhost:8080/productos ## Salida esperada: 
 		[{"id_producto":10,"codigo":3001,"producto":"Cuchara","stock":30,"categoria":"Cocina"},
 		{"id_producto":12,"codigo":3003,"producto":"Cuchillo","stock":2,"categoria":"Cocina"},
 		{"id_producto":9,"codigo":3000,"producto":"Sartén","stock":7,"categoria":"Cocina"},
@@ -105,7 +105,7 @@ Pruebas de conexión y lectura:
 		
 	Cantidad de productos activos por categoría:
 	
-		curl -X http://localhost:8080/categorias/activos ## Salida esperada:
+		curl http://localhost:8080/categorias/activos ## Salida esperada:
 		[{"id_categoria":3,"nombre":"Cocina","cantidad_activos":4},{"id_categoria":1,"nombre":"Tecnología","cantidad_activos":3},
 		{"id_categoria":2,"nombre":"Ferretería","cantidad_activos":3},{"id_categoria":4,"nombre":"Ropa","cantidad_activos":2},
 		{"id_categoria":5,"nombre":"Librería","cantidad_activos":0}]
