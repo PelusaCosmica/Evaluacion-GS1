@@ -1,0 +1,124 @@
+Actualización de entorno linux:
+
+	sudo apt update && sudo apt upgrade -y
+
+Instalación de herramientas CA-CERTIFICATES CURL GIT:
+
+	sudo apt install -y ca-certificates curl git
+
+Instalación de Docker Engine:
+
+	# Add Docker's official GPG key:
+	sudo apt update
+	sudo install -m 0755 -d /etc/apt/keyrings
+	sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+	sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+	# Add the repository to Apt sources:
+	sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+	Types: deb
+	URIs: https://download.docker.com/linux/ubuntu
+	Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+	Components: stable
+	Architectures: $(dpkg --print-architecture)
+	Signed-By: /etc/apt/keyrings/docker.asc
+	EOF
+
+sudo apt update
+
+Instalar paquetes de Docker:
+
+	sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx
+	plugin docker-compose-plugin
+
+Verificar que docker esta iniciado:
+
+	sudo systemctl status docker
+
+Verificar la instalación:
+
+	sudo docker run hello-world
+
+Crear el usuario no privilegiado:
+
+	sudo adduser apiuser
+
+Agregar apiuser al grupo docker:
+
+	sudo usermod -aG docker apiuser
+	
+Crear directorio de trabajo:
+	
+	sudo mkdir -p /opt/evaluación-gs1/{database,docs,src}
+	sudo chown -R apiuser:apiuser /opt/evaluacion-gs1 (apiuser propietario)
+	sudo chmod .R 750 /opt/evaluacion-gs1
+	
+Cambiar a apiuser:
+
+	su - apiuser
+	
+Crear archivo .env:
+
+	nano .env
+	
+Crear archivo compose.yml
+
+	nano compose.yml
+	
+Iniciar el contentedor de SQLServer:
+
+	docker compose up -d db
+	
+Verificar que el contenedor esta iniciado:
+
+	docker compose ps
+	
+Iniciar el contenedor del API:
+
+	docker compose up -d --build api
+
+Verificar que el contenedor está iniciado: 
+
+	docker compose ps
+	
+Pruebas de conexión y lectura:
+
+	Salud de la API y conexión a la db:
+	
+		curl -X http://localhost:8080/health ## Salida esperada: {"status":"ok","database":"connected"}
+		
+	Listado de productos activos: 
+		
+		curl -X http://localhost:8080/productos ## Salida esperada: 
+		[{"id_producto":10,"codigo":3001,"producto":"Cuchara","stock":30,"categoria":"Cocina"},
+		{"id_producto":12,"codigo":3003,"producto":"Cuchillo","stock":2,"categoria":"Cocina"},
+		{"id_producto":9,"codigo":3000,"producto":"Sartén","stock":7,"categoria":"Cocina"},
+		{"id_producto":11,"codigo":3002,"producto":"Tenedor","stock":23,"categoria":"Cocina"},
+		{"id_producto":8,"codigo":2003,"producto":"Desarmador cruz","stock":0,"categoria":"Ferretería"},
+		{"id_producto":5,"codigo":2000,"producto":"Martillo","stock":6,"categoria":"Ferretería"},
+		{"id_producto":6,"codigo":2001,"producto":"Metro","stock":8,"categoria":"Ferretería"},
+		{"id_producto":15,"codigo":4002,"producto":"Calcetín","stock":10,"categoria":"Ropa"},
+		{"id_producto":14,"codigo":4001,"producto":"Pantalón","stock":8,"categoria":"Ropa"},
+		{"id_producto":3,"codigo":1002,"producto":"Monitor","stock":4,"categoria":"Tecnología"},
+		{"id_producto":2,"codigo":1001,"producto":"Mouse","stock":15,"categoria":"Tecnología"},
+		{"id_producto":1,"codigo":1000,"producto":"Teclado","stock":10,"categoria":"Tecnología"}]
+		
+	Cantidad de productos activos por categoría:
+	
+		curl -X http://localhost:8080/categorias/activos ## Salida esperada:
+		[{"id_categoria":3,"nombre":"Cocina","cantidad_activos":4},{"id_categoria":1,"nombre":"Tecnología","cantidad_activos":3},
+		{"id_categoria":2,"nombre":"Ferretería","cantidad_activos":3},{"id_categoria":4,"nombre":"Ropa","cantidad_activos":2},
+		{"id_categoria":5,"nombre":"Librería","cantidad_activos":0}]
+		
+	Crear un nuevo producto:
+	
+		curl -X POST http://localhost:8080/productos \
+		-H "Content-type: application/json" \
+		-d '{"codigo": 9999, "id_categoria": 1, "nombre": "Prueba Verificacion", "stock": 10}'
+
+		## Salida esperada: {"id_pruducto":17,"mensaje":"Producto creado correctamente"}
+		
+	Desactivar un producto: 
+	
+		curl -X PATCH http://localhost:8080/productos/3/desactivar
+		## Salida esperada: {"id_producto":3,"activo":0,"mensaje":"Se ha desactivado el producto"}
